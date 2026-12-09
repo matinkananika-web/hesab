@@ -67,6 +67,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transpa
 <div><label for="k2">حمل دبی تا تهران (درهم برای هر کیلو)</label><input id="k2" type="text" inputmode="decimal" placeholder="درهم / کیلو"></div>
 </div>
 <label class="chk"><input id="fee" type="checkbox" checked> محاسبه هزینه ۱ درصد فاکتور</label>
+<p class="hint" id="feeHint">فقط وقتی حمل چین تا دبی داشته باشید حساب می‌شود.</p>
 </div>
 
 <style>
@@ -126,7 +127,7 @@ let last={};
 function calc(){
   const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),pa=num($('pAed').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
   $('pAed').disabled=$('price').value.trim()!=='';$('price').disabled=$('pAed').value.trim()!=='';
-  const buy=$('pAed').value.trim()!==''?pa:(cny>0?p/cny:0),s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
+  const buy=$('pAed').value.trim()!==''?pa:(cny>0?p/cny:0),s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked&&s1>0?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
   $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oSh').textContent=aed(s1+s2);$('oShT').textContent=tmn((s1+s2)*irr);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
   [['oBuy',buy],['oS1',s1],['oS2',s2],['oFee',fee],['oDxb',dxb],['oThr',thr]].forEach(([id,v])=>$(id+'T').textContent=tmn(v*irr));
   last={cny,irr,p,pa,byAed:$('pAed').value.trim()!=='',w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
