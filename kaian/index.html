@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ماشین‌حساب اختصاصی علی</title>
-<meta name="claude:search" content="ماشین‌حساب قیمت تمام‌شده‌ی کالا از چین تا دبی و تهران. قیمت یوان، هزینه‌ی حمل و نرخ ارز را وارد می‌کنید و قیمت تمام‌شده به درهم و تومان را زنده می‌بینید. طراحی تیره و فارسی راست‌به‌چپ، شبیه ماشین‌حساب واردات.">
+<meta name="claude:search" content="ماشین‌حساب قیمت تمام‌شده‌ی کالا از چین تا دبی و تهران. قیمت یوان، وزن، نرخ حمل هر کیلو و نرخ ارز را وارد می‌کنید و قیمت تمام‌شده به درهم و تومان را زنده می‌بینید. طراحی تیره و فارسی راست‌به‌چپ، شبیه ماشین‌حساب واردات.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111113">
@@ -52,14 +52,16 @@ input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transpa
 <div><label for="cny">هر درهم چند یوان</label><input id="cny" type="text" inputmode="decimal" value="1.80"></div>
 <div><label for="irr">هر درهم چند تومان</label><input id="irr" type="text" inputmode="numeric" value="82,000"></div>
 </div>
-<p class="hint">نرخ‌ها روی همین گوشی ذخیره می‌شوند و دفعه‌ی بعد سر جایشان هستند.</p>
+<p class="hint">نرخ ارز و نرخ‌های حمل روی همین گوشی ذخیره می‌شوند و دفعه‌ی بعد سر جایشان هستند.</p>
 
 <label for="price">قیمت خرید کالا به یوان</label>
 <input id="price" type="text" inputmode="decimal" placeholder="مبلغ یوان">
-<label for="s1">هزینه حمل چین تا دبی (درهم)</label>
-<input id="s1" type="text" inputmode="decimal" placeholder="هزینه حمل دبی">
-<label for="s2">هزینه حمل دبی تا تهران (درهم)</label>
-<input id="s2" type="text" inputmode="decimal" placeholder="هزینه حمل تهران">
+<label for="w">وزن بسته‌بندی (گرم)</label>
+<input id="w" type="text" inputmode="decimal" placeholder="مثلاً ۴۵۰">
+<div class="rates" style="border:0;padding:0">
+<div><label for="k1">حمل چین تا دبی (یوان برای هر کیلو)</label><input id="k1" type="text" inputmode="decimal" placeholder="یوان / کیلو"></div>
+<div><label for="k2">حمل دبی تا تهران (درهم برای هر کیلو)</label><input id="k2" type="text" inputmode="decimal" placeholder="درهم / کیلو"></div>
+</div>
 <label class="chk"><input id="fee" type="checkbox" checked> محاسبه هزینه ۱ درصد فاکتور</label>
 </div>
 
@@ -83,6 +85,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 <div class="card res">
 <div class="row"><span>قیمت خرید کالا به درهم</span><b id="oBuy">AED 0.00</b></div>
+<div class="row"><span>حمل چین تا دبی</span><b id="oS1">AED 0.00</b></div>
+<div class="row"><span>حمل دبی تا تهران</span><b id="oS2">AED 0.00</b></div>
 <div class="row"><span>هزینه فاکتور به درهم</span><b id="oFee">AED 0.00</b></div>
 <div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b></div>
 <div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b></div>
@@ -104,25 +108,25 @@ const num=v=>{let s=String(v).replace(/[۰-۹]/g,d=>fa.indexOf(d)).replace(/[٠-
 const aed=n=>'AED '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tmn=n=>Math.round(n).toLocaleString('fa-IR')+' تومان';
 const KEY='kaian-calc-rates';
-try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){$('cny').value=r.cny;$('irr').value=r.irr}}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){$('cny').value=r.cny;$('irr').value=r.irr;if(r.k1)$('k1').value=r.k1;if(r.k2)$('k2').value=r.k2}}catch(e){}
 let last={};
 function calc(){
-  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),s1=num($('s1').value),s2=num($('s2').value);
-  const buy=cny>0?p/cny:0,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
-  $('oBuy').textContent=aed(buy);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
-  last={cny,irr,p,s1,s2,buy,fee,dxb,thr,t};
-  try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value}))}catch(e){}
+  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
+  const buy=cny>0?p/cny:0,s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
+  $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
+  last={cny,irr,p,w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
+  try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value,k1:$('k1').value,k2:$('k2').value}))}catch(e){}
 }
 function groupIrr(){const n=num($('irr').value);if(n)$('irr').value=n.toLocaleString('en-US')}
-['cny','irr','price','s1','s2','fee'].forEach(id=>$(id).addEventListener('input',calc));
+['cny','irr','price','w','k1','k2','fee'].forEach(id=>$(id).addEventListener('input',calc));
 $('irr').addEventListener('blur',groupIrr);
 $('copy').addEventListener('click',async()=>{
   const L=last;
-  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy),'حمل چین تا دبی: '+aed(L.s1),'حمل دبی تا تهران: '+aed(L.s2),'هزینه فاکتور: '+aed(L.fee),'تمام‌شده دبی: '+aed(L.dxb),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
+  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2),'هزینه فاکتور: '+aed(L.fee),'تمام‌شده دبی: '+aed(L.dxb),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
   try{await navigator.clipboard.writeText(txt);$('toast').textContent='کپی شد ✓'}catch(e){$('toast').textContent='کپی انجام نشد؛ دستی انتخاب کنید'}
   setTimeout(()=>$('toast').textContent='',2000);
 });
-$('reset').addEventListener('click',()=>{['price','s1','s2'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
+$('reset').addEventListener('click',()=>{['price','w'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
 calc();
 const off=$('off');
 function offStatus(){off.textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ آماده برای کار بدون اینترنت':'یک‌بار با اینترنت باز کنید تا برای حالت آفلاین آماده شود'}
