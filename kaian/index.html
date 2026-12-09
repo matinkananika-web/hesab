@@ -178,7 +178,7 @@ const flash=m=>{$('toast').textContent=m;setTimeout(()=>$('toast').textContent='
 function list(){
   const q=$('q').value.trim();$('q').style.display=saved.length>3?'':'none';
   const rows=saved.filter(x=>!q||x.name.includes(q));
-  $('items').innerHTML=rows.length?rows.map(x=>'<div class="it"><button class="open" data-id="'+x.id+'"><span class="n">'+esc(x.name)+'</span><span class="m">'+esc(x.date)+' · '+(x.byAed?esc(x.pa)+' درهم':esc(x.p)+' یوان')+' · '+esc(x.w)+' گرم</span><span class="t">'+tmn(x.t)+'</span></button><button class="del" data-id="'+x.id+'">حذف</button></div>').join(''):'<p class="empty">'+(saved.length?'چیزی پیدا نشد.':'هنوز کالایی ذخیره نشده. بعد از محاسبه، اسم کالا را بنویسید و «ذخیره» را بزنید.')+'</p>';
+  $('items').innerHTML=rows.length?rows.map(x=>'<div class="it"><button class="open" data-id="'+x.id+'"><span class="n">'+esc(x.name)+'</span><span class="m">'+esc(x.date)+' · '+(x.byAed?esc(x.pa)+' درهم':esc(x.p)+' یوان')+' · '+esc(x.w)+' گرم</span><span class="m">نرخ درهم: '+Number(x.irr||0).toLocaleString('fa-IR')+' تومان · هر درهم '+Number(x.cny||0).toLocaleString('fa-IR')+' یوان</span><span class="t">'+tmn(x.t)+'</span></button><button class="del" data-id="'+x.id+'">حذف</button></div>').join(''):'<p class="empty">'+(saved.length?'چیزی پیدا نشد.':'هنوز کالایی ذخیره نشده. بعد از محاسبه، اسم کالا را بنویسید و «ذخیره» را بزنید.')+'</p>';
 }
 $('saveBtn').addEventListener('click',()=>{
   const name=$('nm').value.trim();
