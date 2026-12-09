@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ماشین‌حساب اختصاصی علی</title>
-<meta name="claude:search" content="ماشین‌حساب قیمت تمام‌شده‌ی کالا از چین تا دبی و تهران. قیمت یوان، وزن، نرخ حمل هر کیلو و نرخ ارز را وارد می‌کنید و قیمت تمام‌شده به درهم و تومان را زنده می‌بینید. طراحی تیره و فارسی راست‌به‌چپ، شبیه ماشین‌حساب واردات.">
+<meta name="claude:search" content="ماشین‌حساب قیمت تمام‌شده‌ی کالا از چین تا دبی و تهران، با لیست کالاهای ذخیره‌شده. قیمت یوان، وزن، نرخ حمل هر کیلو و نرخ ارز را وارد می‌کنید و قیمت تمام‌شده به درهم و تومان را زنده می‌بینید. طراحی تیره و فارسی راست‌به‌چپ، شبیه ماشین‌حساب واردات.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#111113">
@@ -105,11 +105,37 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b><i id="oDxbT">۰ تومان</i></div>
 <div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b><i id="oThrT">۰ تومان</i></div>
 <div class="final"><span>قیمت نهایی تمام‌شده تهران به تومان</span><b id="oTmn">۰ تومان</b></div>
+<div class="save">
+<label for="nm">اسم کالا برای ذخیره</label>
+<div class="saveRow"><input id="nm" type="text" placeholder="مثلاً هندزفری انکر" style="direction:rtl;text-align:right"><button id="saveBtn" type="button">ذخیره</button></div>
+</div>
 <div class="btns">
 <button id="copy" type="button">کپی نتیجه محاسبات</button>
 <button id="reset" type="button">محاسبه کالای جدید</button>
 </div>
 <div id="toast" aria-live="polite"></div>
+</div>
+<style>
+.save{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
+.saveRow{display:flex;gap:8px}
+.saveRow input{flex:1}
+#saveBtn{background:var(--acc);color:#0b1a10;border:0;padding:0 22px;flex:none}
+.list h2{font-size:20px;margin:0 0 12px}
+.list .empty{color:var(--mute);text-align:center;padding:12px 0}
+#q{margin-bottom:12px;direction:rtl;text-align:right}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it button.open{all:unset;cursor:pointer;flex:1;min-width:0;min-height:44px}
+.it .n{display:block;font-weight:600;overflow-wrap:anywhere}
+.it .m{display:block;color:var(--mute);font-size:13px}
+.it .t{display:block;color:var(--acc);font-weight:600;white-space:nowrap}
+.it .del{background:transparent;border:1px solid #4a4a52;color:var(--mute);min-height:40px;padding:0 14px;font-size:14px;flex:none}
+.it .del.sure{border-color:#e5484d;color:#ff8f92}
+</style>
+<div class="card list" style="margin-top:16px">
+<h2>کالاهای ذخیره‌شده</h2>
+<input id="q" type="text" placeholder="جستجوی اسم کالا">
+<div id="items"></div>
 </div>
 <p id="off" class="hint" style="text-align:center;margin-top:14px"></p>
 </div>
@@ -144,6 +170,34 @@ $('copy').addEventListener('click',async()=>{
 });
 $('reset').addEventListener('click',()=>{['price','pAed','w'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
 calc();
+const SK='kaian-saved';
+let saved=[];try{saved=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keep=()=>{try{localStorage.setItem(SK,JSON.stringify(saved))}catch(e){}};
+const flash=m=>{$('toast').textContent=m;setTimeout(()=>$('toast').textContent='',2000)};
+function list(){
+  const q=$('q').value.trim();$('q').style.display=saved.length>3?'':'none';
+  const rows=saved.filter(x=>!q||x.name.includes(q));
+  $('items').innerHTML=rows.length?rows.map(x=>'<div class="it"><button class="open" data-id="'+x.id+'"><span class="n">'+esc(x.name)+'</span><span class="m">'+esc(x.date)+' · '+(x.byAed?esc(x.pa)+' درهم':esc(x.p)+' یوان')+' · '+esc(x.w)+' گرم</span><span class="t">'+tmn(x.t)+'</span></button><button class="del" data-id="'+x.id+'">حذف</button></div>').join(''):'<p class="empty">'+(saved.length?'چیزی پیدا نشد.':'هنوز کالایی ذخیره نشده. بعد از محاسبه، اسم کالا را بنویسید و «ذخیره» را بزنید.')+'</p>';
+}
+$('saveBtn').addEventListener('click',()=>{
+  const name=$('nm').value.trim();
+  if(!name){flash('اول اسم کالا را بنویسید');$('nm').focus();return}
+  if(!last.buy){flash('اول قیمت کالا را وارد کنید');return}
+  saved.unshift({id:Date.now().toString(36),name,date:new Date().toLocaleDateString('fa-IR'),price:$('price').value,pAed:$('pAed').value,w:$('w').value,fee:$('fee').checked,...last});
+  keep();list();$('nm').value='';flash('ذخیره شد ✓');
+});
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const x=saved.find(i=>i.id===b.dataset.id);if(!x)return;
+  if(b.classList.contains('del')){
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='مطمئنی؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000);return}
+    saved=saved.filter(i=>i!==x);keep();list();return;
+  }
+  $('price').value=x.price||'';$('pAed').value=x.pAed||'';$('w').value=x.w||'';$('k1').value=x.k1||'';$('k2').value=x.k2||'';$('fee').checked=x.fee!==false;$('nm').value=x.name;
+  calc();window.scrollTo({top:0,behavior:'smooth'});flash('«'+x.name+'» با نرخ ارز امروز باز شد');
+});
+$('q').addEventListener('input',list);
+list();
 const off=$('off');
 function offStatus(){off.textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ آماده برای کار بدون اینترنت':'یک‌بار با اینترنت باز کنید تا برای حالت آفلاین آماده شود'}
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});offStatus()}).catch(()=>{off.textContent=''});navigator.serviceWorker.addEventListener('controllerchange',offStatus)}
