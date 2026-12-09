@@ -70,6 +70,9 @@ input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transpa
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row span{color:var(--mute)}
 .row b{font-size:18px;direction:ltr;white-space:nowrap}
+.row .v{text-align:left}
+.row i,.tot i{display:block;font-style:normal;color:var(--acc);font-size:14px;white-space:nowrap;text-align:left}
+.tot i{font-size:16px;text-align:right}
 .tot{padding:16px 0 6px}
 .tot span{color:var(--mute);font-size:14px}
 .tot b{display:block;font-size:30px;line-height:1.2;direction:ltr;text-align:right;white-space:nowrap}
@@ -89,13 +92,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #toast{text-align:center;color:var(--acc);font-size:14px;min-height:22px;margin-top:6px}
 </style>
 <div class="card res">
-<div class="row"><span>قیمت خرید کالا به درهم</span><b id="oBuy">AED 0.00</b></div>
-<div class="row"><span>حمل چین تا دبی</span><b id="oS1">AED 0.00</b></div>
-<div class="row"><span>حمل دبی تا تهران</span><b id="oS2">AED 0.00</b></div>
+<div class="row"><span>قیمت خرید کالا به درهم</span><div class="v"><b id="oBuy">AED 0.00</b><i id="oBuyT">۰ تومان</i></div></div>
+<div class="row"><span>حمل چین تا دبی</span><div class="v"><b id="oS1">AED 0.00</b><i id="oS1T">۰ تومان</i></div></div>
+<div class="row"><span>حمل دبی تا تهران</span><div class="v"><b id="oS2">AED 0.00</b><i id="oS2T">۰ تومان</i></div></div>
 <div class="ship"><span>جمع حمل چین تا تهران</span><div><b id="oSh">AED 0.00</b><i id="oShT">۰ تومان</i></div></div>
-<div class="row"><span>هزینه فاکتور به درهم</span><b id="oFee">AED 0.00</b></div>
-<div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b></div>
-<div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b></div>
+<div class="row"><span>هزینه فاکتور به درهم</span><div class="v"><b id="oFee">AED 0.00</b><i id="oFeeT">۰ تومان</i></div></div>
+<div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b><i id="oDxbT">۰ تومان</i></div>
+<div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b><i id="oThrT">۰ تومان</i></div>
 <div class="final"><span>قیمت نهایی تمام‌شده تهران به تومان</span><b id="oTmn">۰ تومان</b></div>
 <div class="btns">
 <button id="copy" type="button">کپی نتیجه محاسبات</button>
@@ -120,6 +123,7 @@ function calc(){
   const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
   const buy=cny>0?p/cny:0,s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
   $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oSh').textContent=aed(s1+s2);$('oShT').textContent=tmn((s1+s2)*irr);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
+  [['oBuy',buy],['oS1',s1],['oS2',s2],['oFee',fee],['oDxb',dxb],['oThr',thr]].forEach(([id,v])=>$(id+'T').textContent=tmn(v*irr));
   last={cny,irr,p,w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
   try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value,k1:$('k1').value,k2:$('k2').value}))}catch(e){}
 }
@@ -128,7 +132,7 @@ function groupIrr(){const n=num($('irr').value);if(n)$('irr').value=n.toLocaleSt
 $('irr').addEventListener('blur',groupIrr);
 $('copy').addEventListener('click',async()=>{
   const L=last;
-  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2),'جمع حمل چین تا تهران: '+aed(L.s1+L.s2)+' = '+tmn((L.s1+L.s2)*L.irr),'هزینه فاکتور: '+aed(L.fee),'تمام‌شده دبی: '+aed(L.dxb),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
+  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy)+' = '+tmn(L.buy*L.irr),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1)+' = '+tmn(L.s1*L.irr),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2)+' = '+tmn(L.s2*L.irr),'جمع حمل چین تا تهران: '+aed(L.s1+L.s2)+' = '+tmn((L.s1+L.s2)*L.irr),'هزینه فاکتور: '+aed(L.fee)+' = '+tmn(L.fee*L.irr),'تمام‌شده دبی: '+aed(L.dxb)+' = '+tmn(L.dxb*L.irr),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
   try{await navigator.clipboard.writeText(txt);$('toast').textContent='کپی شد ✓'}catch(e){$('toast').textContent='کپی انجام نشد؛ دستی انتخاب کنید'}
   setTimeout(()=>$('toast').textContent='',2000);
 });
