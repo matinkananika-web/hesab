@@ -76,6 +76,11 @@ input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transpa
 .final{margin-top:12px;padding:18px;border-radius:18px;background:#14281b;text-align:center}
 .final span{color:#a9e8bb;font-size:14px}
 .final b{display:block;color:var(--acc);font-size:clamp(30px,9vw,42px);font-weight:800;line-height:1.25;white-space:nowrap}
+.ship{margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:#22222a;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ship span{font-weight:600}
+.ship div{text-align:left}
+.ship b{display:block;font-size:20px;direction:ltr;white-space:nowrap}
+.ship i{display:block;font-style:normal;color:var(--acc);font-size:16px;white-space:nowrap}
 .btns{display:grid;gap:10px;margin-top:18px}
 button{font:inherit;font-weight:600;min-height:50px;border-radius:999px;cursor:pointer}
 #copy{background:#f2f2f4;color:#111;border:0}
@@ -87,6 +92,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="row"><span>قیمت خرید کالا به درهم</span><b id="oBuy">AED 0.00</b></div>
 <div class="row"><span>حمل چین تا دبی</span><b id="oS1">AED 0.00</b></div>
 <div class="row"><span>حمل دبی تا تهران</span><b id="oS2">AED 0.00</b></div>
+<div class="ship"><span>جمع حمل چین تا تهران</span><div><b id="oSh">AED 0.00</b><i id="oShT">۰ تومان</i></div></div>
 <div class="row"><span>هزینه فاکتور به درهم</span><b id="oFee">AED 0.00</b></div>
 <div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b></div>
 <div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b></div>
@@ -113,7 +119,7 @@ let last={};
 function calc(){
   const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
   const buy=cny>0?p/cny:0,s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
-  $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
+  $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oSh').textContent=aed(s1+s2);$('oShT').textContent=tmn((s1+s2)*irr);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
   last={cny,irr,p,w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
   try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value,k1:$('k1').value,k2:$('k2').value}))}catch(e){}
 }
@@ -122,7 +128,7 @@ function groupIrr(){const n=num($('irr').value);if(n)$('irr').value=n.toLocaleSt
 $('irr').addEventListener('blur',groupIrr);
 $('copy').addEventListener('click',async()=>{
   const L=last;
-  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2),'هزینه فاکتور: '+aed(L.fee),'تمام‌شده دبی: '+aed(L.dxb),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
+  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2),'جمع حمل چین تا تهران: '+aed(L.s1+L.s2)+' = '+tmn((L.s1+L.s2)*L.irr),'هزینه فاکتور: '+aed(L.fee),'تمام‌شده دبی: '+aed(L.dxb),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
   try{await navigator.clipboard.writeText(txt);$('toast').textContent='کپی شد ✓'}catch(e){$('toast').textContent='کپی انجام نشد؛ دستی انتخاب کنید'}
   setTimeout(()=>$('toast').textContent='',2000);
 });
