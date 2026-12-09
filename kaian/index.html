@@ -36,6 +36,7 @@ h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:800;text-wrap:balan
 label{display:block;font-weight:600;margin:14px 0 6px}
 input[type=text]{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:1px solid #4a4a52;border-radius:999px;padding:11px 18px;direction:ltr;text-align:right}
 input[type=text]::placeholder{color:#6d6d75;direction:rtl}
+input:disabled{opacity:.35;border-style:dashed}
 input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transparent}
 .rates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .chk{display:flex;align-items:center;gap:10px;margin:18px 0 4px;min-height:44px;cursor:pointer;font-weight:600}
@@ -54,8 +55,11 @@ input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transpa
 </div>
 <p class="hint">نرخ ارز و نرخ‌های حمل روی همین گوشی ذخیره می‌شوند و دفعه‌ی بعد سر جایشان هستند.</p>
 
-<label for="price">قیمت خرید کالا به یوان</label>
-<input id="price" type="text" inputmode="decimal" placeholder="مبلغ یوان">
+<div class="rates" style="border:0;padding:0">
+<div><label for="price">قیمت خرید به یوان</label><input id="price" type="text" inputmode="decimal" placeholder="مبلغ یوان"></div>
+<div><label for="pAed">قیمت خرید به درهم</label><input id="pAed" type="text" inputmode="decimal" placeholder="مبلغ درهم"></div>
+</div>
+<p class="hint">فقط یکی را پر کنید؛ دیگری خودکار غیرفعال می‌شود.</p>
 <label for="w">وزن بسته‌بندی (گرم)</label>
 <input id="w" type="text" inputmode="decimal" placeholder="مثلاً ۴۵۰">
 <div class="rates" style="border:0;padding:0">
@@ -120,23 +124,24 @@ const KEY='kaian-calc-rates';
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){$('cny').value=r.cny;$('irr').value=r.irr;if(r.k1)$('k1').value=r.k1;if(r.k2)$('k2').value=r.k2}}catch(e){}
 let last={};
 function calc(){
-  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
-  const buy=cny>0?p/cny:0,s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
+  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),pa=num($('pAed').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
+  $('pAed').disabled=$('price').value.trim()!=='';$('price').disabled=$('pAed').value.trim()!=='';
+  const buy=$('pAed').value.trim()!==''?pa:(cny>0?p/cny:0),s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
   $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oSh').textContent=aed(s1+s2);$('oShT').textContent=tmn((s1+s2)*irr);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
   [['oBuy',buy],['oS1',s1],['oS2',s2],['oFee',fee],['oDxb',dxb],['oThr',thr]].forEach(([id,v])=>$(id+'T').textContent=tmn(v*irr));
-  last={cny,irr,p,w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
+  last={cny,irr,p,pa,byAed:$('pAed').value.trim()!=='',w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
   try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value,k1:$('k1').value,k2:$('k2').value}))}catch(e){}
 }
 function groupIrr(){const n=num($('irr').value);if(n)$('irr').value=n.toLocaleString('en-US')}
-['cny','irr','price','w','k1','k2','fee'].forEach(id=>$(id).addEventListener('input',calc));
+['cny','irr','price','pAed','w','k1','k2','fee'].forEach(id=>$(id).addEventListener('input',calc));
 $('irr').addEventListener('blur',groupIrr);
 $('copy').addEventListener('click',async()=>{
   const L=last;
-  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy)+' = '+tmn(L.buy*L.irr),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1)+' = '+tmn(L.s1*L.irr),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2)+' = '+tmn(L.s2*L.irr),'جمع حمل چین تا تهران: '+aed(L.s1+L.s2)+' = '+tmn((L.s1+L.s2)*L.irr),'هزینه فاکتور: '+aed(L.fee)+' = '+tmn(L.fee*L.irr),'تمام‌شده دبی: '+aed(L.dxb)+' = '+tmn(L.dxb*L.irr),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
+  const txt=['ماشین‌حساب KAIAN',(L.byAed?'قیمت خرید: '+L.pa+' درهم':'قیمت خرید: '+L.p+' یوان'),'وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy)+' = '+tmn(L.buy*L.irr),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1)+' = '+tmn(L.s1*L.irr),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2)+' = '+tmn(L.s2*L.irr),'جمع حمل چین تا تهران: '+aed(L.s1+L.s2)+' = '+tmn((L.s1+L.s2)*L.irr),'هزینه فاکتور: '+aed(L.fee)+' = '+tmn(L.fee*L.irr),'تمام‌شده دبی: '+aed(L.dxb)+' = '+tmn(L.dxb*L.irr),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
   try{await navigator.clipboard.writeText(txt);$('toast').textContent='کپی شد ✓'}catch(e){$('toast').textContent='کپی انجام نشد؛ دستی انتخاب کنید'}
   setTimeout(()=>$('toast').textContent='',2000);
 });
-$('reset').addEventListener('click',()=>{['price','w'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
+$('reset').addEventListener('click',()=>{['price','pAed','w'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
 calc();
 const off=$('off');
 function offStatus(){off.textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ آماده برای کار بدون اینترنت':'یک‌بار با اینترنت باز کنید تا برای حالت آفلاین آماده شود'}
