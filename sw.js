@@ -1,5 +1,5 @@
 // حساب من — service worker: works fully offline after the first visit
-const CACHE = 'hesab-v7';
+const CACHE = 'hesab-v8';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 // Safari refuses to serve "redirected" responses for page loads, so store clean copies.
@@ -15,7 +15,7 @@ async function precache() {
 }
 self.addEventListener('install', e => { e.waitUntil(precache().then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('hesab-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', e => { if (e.data === 'precache') e.waitUntil(precache()); });
 
@@ -32,6 +32,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  // The kaian calculator lives in /kaian/ with its own service worker
+  if (url.pathname.includes('/kaian/')) return;
 
   // Opening the app: always the cached page (instant, works offline), refreshed in the background
   if (req.mode === 'navigate') {

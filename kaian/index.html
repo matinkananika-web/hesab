@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ماشین‌حساب اختصاصی علی</title>
+<meta name="claude:search" content="ماشین‌حساب قیمت تمام‌شده‌ی کالا از چین تا دبی و تهران. قیمت یوان، هزینه‌ی حمل و نرخ ارز را وارد می‌کنید و قیمت تمام‌شده به درهم و تومان را زنده می‌بینید. طراحی تیره و فارسی راست‌به‌چپ، شبیه ماشین‌حساب واردات.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111113">
+<meta name="apple-mobile-web-app-title" content="ماشین‌حساب علی">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: آرام، دقیق، ابزار کار روزانه
+   IDEA: فاکتور واردات — مسیر چین → دبی → تهران
+   PICTURE: عدد نهایی تومان، بزرگ و سبز
+   COLOUR and TYPE: زمینه‌ی تیره، متن روشن، سبز برای نتیجه؛ Vazirmatn
+   LAYOUT: یک ستون؛ ورودی‌ها، بعد نتیجه‌ها */
+:root{color-scheme:dark;--bg:#111113;--card:#1b1b1e;--line:#2e2e33;--ink:#f2f2f4;--mute:#9a9aa3;--acc:#3ddc6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Vazirmatn,Tahoma,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{text-align:center;padding:8px 0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);font-size:13px;letter-spacing:.02em;direction:ltr}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:1px solid #4a4a52;border-radius:999px;padding:11px 18px;direction:ltr;text-align:right}
+input[type=text]::placeholder{color:#6d6d75;direction:rtl}
+input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transparent}
+.rates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.chk{display:flex;align-items:center;gap:10px;margin:18px 0 4px;min-height:44px;cursor:pointer;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.hint{color:var(--mute);font-size:13px;margin:4px 0 0}
+</style>
+<div class="card">
+<header>
+<h1>ماشین‌حساب اختصاصی علی</h1>
+<div class="sub">KAIAN | CHINA · DUBAI · TEHRAN</div>
+</header>
+
+<div class="rates">
+<div><label for="cny">هر درهم چند یوان</label><input id="cny" type="text" inputmode="decimal" value="1.80"></div>
+<div><label for="irr">هر درهم چند تومان</label><input id="irr" type="text" inputmode="numeric" value="82,000"></div>
+</div>
+<p class="hint">نرخ‌ها روی همین گوشی ذخیره می‌شوند و دفعه‌ی بعد سر جایشان هستند.</p>
+
+<label for="price">قیمت خرید کالا به یوان</label>
+<input id="price" type="text" inputmode="decimal" placeholder="مبلغ یوان">
+<label for="s1">هزینه حمل چین تا دبی (درهم)</label>
+<input id="s1" type="text" inputmode="decimal" placeholder="هزینه حمل دبی">
+<label for="s2">هزینه حمل دبی تا تهران (درهم)</label>
+<input id="s2" type="text" inputmode="decimal" placeholder="هزینه حمل تهران">
+<label class="chk"><input id="fee" type="checkbox" checked> محاسبه هزینه ۱ درصد فاکتور</label>
+</div>
+
+<style>
+.res{margin-top:16px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row span{color:var(--mute)}
+.row b{font-size:18px;direction:ltr;white-space:nowrap}
+.tot{padding:16px 0 6px}
+.tot span{color:var(--mute);font-size:14px}
+.tot b{display:block;font-size:30px;line-height:1.2;direction:ltr;text-align:right;white-space:nowrap}
+.final{margin-top:12px;padding:18px;border-radius:18px;background:#14281b;text-align:center}
+.final span{color:#a9e8bb;font-size:14px}
+.final b{display:block;color:var(--acc);font-size:clamp(30px,9vw,42px);font-weight:800;line-height:1.25;white-space:nowrap}
+.btns{display:grid;gap:10px;margin-top:18px}
+button{font:inherit;font-weight:600;min-height:50px;border-radius:999px;cursor:pointer}
+#copy{background:#f2f2f4;color:#111;border:0}
+#reset{background:transparent;color:var(--ink);border:1px solid #4a4a52}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#toast{text-align:center;color:var(--acc);font-size:14px;min-height:22px;margin-top:6px}
+</style>
+<div class="card res">
+<div class="row"><span>قیمت خرید کالا به درهم</span><b id="oBuy">AED 0.00</b></div>
+<div class="row"><span>هزینه فاکتور به درهم</span><b id="oFee">AED 0.00</b></div>
+<div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b></div>
+<div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b></div>
+<div class="final"><span>قیمت نهایی تمام‌شده تهران به تومان</span><b id="oTmn">۰ تومان</b></div>
+<div class="btns">
+<button id="copy" type="button">کپی نتیجه محاسبات</button>
+<button id="reset" type="button">محاسبه کالای جدید</button>
+</div>
+<div id="toast" aria-live="polite"></div>
+</div>
+<p id="off" class="hint" style="text-align:center;margin-top:14px"></p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';
+const num=v=>{let s=String(v).replace(/[۰-۹]/g,d=>fa.indexOf(d)).replace(/[٠-٩]/g,d=>ar.indexOf(d)).replace(/[٫,]/g,m=>m==='٫'?'.':'').replace(/[^\d.]/g,'');const n=parseFloat(s);return isFinite(n)?n:0};
+const aed=n=>'AED '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tmn=n=>Math.round(n).toLocaleString('fa-IR')+' تومان';
+const KEY='kaian-calc-rates';
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){$('cny').value=r.cny;$('irr').value=r.irr}}catch(e){}
+let last={};
+function calc(){
+  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),s1=num($('s1').value),s2=num($('s2').value);
+  const buy=cny>0?p/cny:0,fee=$('fee').checked?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
+  $('oBuy').textContent=aed(buy);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
+  last={cny,irr,p,s1,s2,buy,fee,dxb,thr,t};
+  try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value}))}catch(e){}
+}
+function groupIrr(){const n=num($('irr').value);if(n)$('irr').value=n.toLocaleString('en-US')}
+['cny','irr','price','s1','s2','fee'].forEach(id=>$(id).addEventListener('input',calc));
+$('irr').addEventListener('blur',groupIrr);
+$('copy').addEventListener('click',async()=>{
+  const L=last;
+  const txt=['ماشین‌حساب KAIAN','قیمت خرید: '+L.p+' یوان','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy),'حمل چین تا دبی: '+aed(L.s1),'حمل دبی تا تهران: '+aed(L.s2),'هزینه فاکتور: '+aed(L.fee),'تمام‌شده دبی: '+aed(L.dxb),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('toast').textContent='کپی شد ✓'}catch(e){$('toast').textContent='کپی انجام نشد؛ دستی انتخاب کنید'}
+  setTimeout(()=>$('toast').textContent='',2000);
+});
+$('reset').addEventListener('click',()=>{['price','s1','s2'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
+calc();
+const off=$('off');
+function offStatus(){off.textContent=navigator.serviceWorker&&navigator.serviceWorker.controller?'✓ آماده برای کار بدون اینترنت':'یک‌بار با اینترنت باز کنید تا برای حالت آفلاین آماده شود'}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});offStatus()}).catch(()=>{off.textContent=''});navigator.serviceWorker.addEventListener('controllerchange',offStatus)}
+}
+</script>
+</body>
+</html>
