@@ -66,6 +66,8 @@ input:focus{outline:2px solid var(--acc);outline-offset:2px;border-color:transpa
 <div><label for="k1">حمل چین تا دبی (یوان برای هر کیلو)</label><input id="k1" type="text" inputmode="decimal" placeholder="یوان / کیلو"></div>
 <div><label for="k2">حمل دبی تا تهران (درهم برای هر کیلو)</label><input id="k2" type="text" inputmode="decimal" placeholder="درهم / کیلو"></div>
 </div>
+<label for="shT">حمل تومانی (اختیاری)</label>
+<input id="shT" type="text" inputmode="numeric" placeholder="مبلغ به تومان">
 <label class="chk"><input id="fee" type="checkbox" checked> محاسبه هزینه ۱ درصد فاکتور</label>
 <p class="hint" id="feeHint">فقط وقتی حمل چین تا دبی داشته باشید حساب می‌شود.</p>
 </div>
@@ -100,7 +102,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div class="row"><span>قیمت خرید کالا به درهم</span><div class="v"><b id="oBuy">AED 0.00</b><i id="oBuyT">۰ تومان</i></div></div>
 <div class="row"><span>حمل چین تا دبی</span><div class="v"><b id="oS1">AED 0.00</b><i id="oS1T">۰ تومان</i></div></div>
 <div class="row"><span>حمل دبی تا تهران</span><div class="v"><b id="oS2">AED 0.00</b><i id="oS2T">۰ تومان</i></div></div>
-<div class="ship"><span>جمع حمل چین تا تهران</span><div><b id="oSh">AED 0.00</b><i id="oShT">۰ تومان</i></div></div>
+<div class="row" id="rT"><span>حمل تومانی</span><div class="v"><b id="oS3">AED 0.00</b><i id="oS3T">۰ تومان</i></div></div>
+<div class="ship"><span id="shLbl">جمع حمل چین تا تهران</span><div><b id="oSh">AED 0.00</b><i id="oShT">۰ تومان</i></div></div>
 <div class="row"><span>هزینه فاکتور به درهم</span><div class="v"><b id="oFee">AED 0.00</b><i id="oFeeT">۰ تومان</i></div></div>
 <div class="tot"><span>قیمت تمام‌شده در دبی</span><b id="oDxb">AED 0.00</b><i id="oDxbT">۰ تومان</i></div>
 <div class="tot"><span>قیمت تمام‌شده در تهران</span><b id="oThr">AED 0.00</b><i id="oThrT">۰ تومان</i></div>
@@ -151,24 +154,24 @@ const KEY='kaian-calc-rates';
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){$('cny').value=r.cny;$('irr').value=r.irr;if(r.k1)$('k1').value=r.k1;if(r.k2)$('k2').value=r.k2}}catch(e){}
 let last={};
 function calc(){
-  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),pa=num($('pAed').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000;
+  const cny=num($('cny').value),irr=num($('irr').value),p=num($('price').value),pa=num($('pAed').value),w=num($('w').value),k1=num($('k1').value),k2=num($('k2').value),kg=w/1000,sT=num($('shT').value),s3=irr>0?sT/irr:0;
   $('pAed').disabled=$('price').value.trim()!=='';$('price').disabled=$('pAed').value.trim()!=='';
-  const buy=$('pAed').value.trim()!==''?pa:(cny>0?p/cny:0),s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked&&s1>0?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2,t=thr*irr;
-  $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oSh').textContent=aed(s1+s2);$('oShT').textContent=tmn((s1+s2)*irr);$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
-  [['oBuy',buy],['oS1',s1],['oS2',s2],['oFee',fee],['oDxb',dxb],['oThr',thr]].forEach(([id,v])=>$(id+'T').textContent=tmn(v*irr));
-  last={cny,irr,p,pa,byAed:$('pAed').value.trim()!=='',w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
+  const buy=$('pAed').value.trim()!==''?pa:(cny>0?p/cny:0),s1=cny>0?kg*k1/cny:0,s2=kg*k2,fee=$('fee').checked&&s1>0?buy*0.01:0,dxb=buy+s1+fee,thr=dxb+s2+s3,t=thr*irr;
+  $('oBuy').textContent=aed(buy);$('oS1').textContent=aed(s1);$('oS2').textContent=aed(s2);$('oSh').textContent=aed(s1+s2+s3);$('oShT').textContent=tmn((s1+s2+s3)*irr);$('rT').style.display=sT?'':'none';$('shLbl').textContent=sT?'جمع کل حمل (با حمل تومانی)':'جمع حمل چین تا تهران';$('oFee').textContent=aed(fee);$('oDxb').textContent=aed(dxb);$('oThr').textContent=aed(thr);$('oTmn').textContent=tmn(t);
+  [['oBuy',buy],['oS1',s1],['oS2',s2],['oS3',s3],['oFee',fee],['oDxb',dxb],['oThr',thr]].forEach(([id,v])=>$(id+'T').textContent=tmn(v*irr));
+  last={cny,irr,p,pa,sT,s3,byAed:$('pAed').value.trim()!=='',w,k1,k2,s1,s2,buy,fee,dxb,thr,t};
   try{localStorage.setItem(KEY,JSON.stringify({cny:$('cny').value,irr:$('irr').value,k1:$('k1').value,k2:$('k2').value}))}catch(e){}
 }
 function groupIrr(){const n=num($('irr').value);if(n)$('irr').value=n.toLocaleString('en-US')}
-['cny','irr','price','pAed','w','k1','k2','fee'].forEach(id=>$(id).addEventListener('input',calc));
+['cny','irr','price','pAed','w','k1','k2','shT','fee'].forEach(id=>$(id).addEventListener('input',calc));
 $('irr').addEventListener('blur',groupIrr);
 $('copy').addEventListener('click',async()=>{
   const L=last;
-  const txt=['ماشین‌حساب KAIAN',(L.byAed?'قیمت خرید: '+L.pa+' درهم':'قیمت خرید: '+L.p+' یوان'),'وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy)+' = '+tmn(L.buy*L.irr),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1)+' = '+tmn(L.s1*L.irr),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2)+' = '+tmn(L.s2*L.irr),'جمع حمل چین تا تهران: '+aed(L.s1+L.s2)+' = '+tmn((L.s1+L.s2)*L.irr),'هزینه فاکتور: '+aed(L.fee)+' = '+tmn(L.fee*L.irr),'تمام‌شده دبی: '+aed(L.dxb)+' = '+tmn(L.dxb*L.irr),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].join('\n');
+  const txt=['ماشین‌حساب KAIAN',(L.byAed?'قیمت خرید: '+L.pa+' درهم':'قیمت خرید: '+L.p+' یوان'),'وزن: '+L.w+' گرم','نرخ: هر درهم '+L.cny+' یوان / '+L.irr.toLocaleString('en-US')+' تومان','قیمت خرید به درهم: '+aed(L.buy)+' = '+tmn(L.buy*L.irr),'حمل چین تا دبی ('+L.k1+' یوان/کیلو): '+aed(L.s1)+' = '+tmn(L.s1*L.irr),'حمل دبی تا تهران ('+L.k2+' درهم/کیلو): '+aed(L.s2)+' = '+tmn(L.s2*L.irr),(L.sT?'حمل تومانی: '+tmn(L.sT):''),'جمع حمل: '+aed(L.s1+L.s2+L.s3)+' = '+tmn((L.s1+L.s2+L.s3)*L.irr),'هزینه فاکتور: '+aed(L.fee)+' = '+tmn(L.fee*L.irr),'تمام‌شده دبی: '+aed(L.dxb)+' = '+tmn(L.dxb*L.irr),'تمام‌شده تهران: '+aed(L.thr),'قیمت نهایی: '+tmn(L.t)].filter(Boolean).join('\n');
   try{await navigator.clipboard.writeText(txt);$('toast').textContent='کپی شد ✓'}catch(e){$('toast').textContent='کپی انجام نشد؛ دستی انتخاب کنید'}
   setTimeout(()=>$('toast').textContent='',2000);
 });
-$('reset').addEventListener('click',()=>{['price','pAed','w'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
+$('reset').addEventListener('click',()=>{['price','pAed','w','shT'].forEach(id=>$(id).value='');$('fee').checked=true;calc();$('price').focus()});
 calc();
 const SK='kaian-saved';
 let saved=[];try{saved=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}
@@ -178,13 +181,13 @@ const flash=m=>{$('toast').textContent=m;setTimeout(()=>$('toast').textContent='
 function list(){
   const q=$('q').value.trim();$('q').style.display=saved.length>3?'':'none';
   const rows=saved.filter(x=>!q||x.name.includes(q));
-  $('items').innerHTML=rows.length?rows.map(x=>'<div class="it"><button class="open" data-id="'+x.id+'"><span class="n">'+esc(x.name)+'</span><span class="m">'+esc(x.date)+' · '+(x.byAed?esc(x.pa)+' درهم':esc(x.p)+' یوان')+' · '+esc(x.w)+' گرم</span><span class="m">نرخ درهم: '+Number(x.irr||0).toLocaleString('fa-IR')+' تومان · هر درهم '+Number(x.cny||0).toLocaleString('fa-IR')+' یوان</span><span class="t">'+tmn(x.t)+'</span></button><button class="del" data-id="'+x.id+'">حذف</button></div>').join(''):'<p class="empty">'+(saved.length?'چیزی پیدا نشد.':'هنوز کالایی ذخیره نشده. بعد از محاسبه، اسم کالا را بنویسید و «ذخیره» را بزنید.')+'</p>';
+  $('items').innerHTML=rows.length?rows.map(x=>'<div class="it"><button class="open" data-id="'+x.id+'"><span class="n">'+esc(x.name)+'</span><span class="m">'+esc(x.date)+' · '+(x.byAed?esc(x.pa)+' درهم':esc(x.p)+' یوان')+' · '+esc(x.w)+' گرم'+(x.sT?' · حمل تومانی '+Number(x.sT).toLocaleString('fa-IR'):'')+'</span><span class="m">نرخ درهم: '+Number(x.irr||0).toLocaleString('fa-IR')+' تومان · هر درهم '+Number(x.cny||0).toLocaleString('fa-IR')+' یوان</span><span class="t">'+tmn(x.t)+'</span></button><button class="del" data-id="'+x.id+'">حذف</button></div>').join(''):'<p class="empty">'+(saved.length?'چیزی پیدا نشد.':'هنوز کالایی ذخیره نشده. بعد از محاسبه، اسم کالا را بنویسید و «ذخیره» را بزنید.')+'</p>';
 }
 $('saveBtn').addEventListener('click',()=>{
   const name=$('nm').value.trim();
   if(!name){flash('اول اسم کالا را بنویسید');$('nm').focus();return}
   if(!last.buy){flash('اول قیمت کالا را وارد کنید');return}
-  saved.unshift({id:Date.now().toString(36),name,date:new Date().toLocaleDateString('fa-IR'),price:$('price').value,pAed:$('pAed').value,w:$('w').value,fee:$('fee').checked,...last});
+  saved.unshift({id:Date.now().toString(36),name,date:new Date().toLocaleDateString('fa-IR'),price:$('price').value,pAed:$('pAed').value,w:$('w').value,shTv:$('shT').value,fee:$('fee').checked,...last});
   keep();list();$('nm').value='';flash('ذخیره شد ✓');
 });
 $('items').addEventListener('click',e=>{
@@ -193,7 +196,7 @@ $('items').addEventListener('click',e=>{
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='مطمئنی؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000);return}
     saved=saved.filter(i=>i!==x);keep();list();return;
   }
-  $('price').value=x.price||'';$('pAed').value=x.pAed||'';$('w').value=x.w||'';$('k1').value=x.k1||'';$('k2').value=x.k2||'';$('fee').checked=x.fee!==false;$('nm').value=x.name;
+  $('price').value=x.price||'';$('pAed').value=x.pAed||'';$('w').value=x.w||'';$('k1').value=x.k1||'';$('k2').value=x.k2||'';$('shT').value=x.shTv||'';$('fee').checked=x.fee!==false;$('nm').value=x.name;
   calc();window.scrollTo({top:0,behavior:'smooth'});flash('«'+x.name+'» با نرخ ارز امروز باز شد');
 });
 $('q').addEventListener('input',list);
